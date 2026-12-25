@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plainbase collector output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "collected_at", "checks"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "collected_at": { "type": "string", "format": "date-time" },
+    "checks": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "allOf": [{ "items": { "$ref": "#/$defs/check" } }],
+      "prefixItems": [
+        { "properties": { "id": { "const": "V01" } } },
+        { "properties": { "id": { "const": "V02" } } },
+        { "properties": { "id": { "const": "B02" } } },
+        { "properties": { "id": { "const": "X01" } } },
+        { "properties": { "id": { "const": "X02" } } },
+        { "properties": { "id": { "const": "X03" } } },
+        { "properties": { "id": { "const": "X04" } } },
+        { "properties": { "id": { "const": "C01" } } },
+        { "properties": { "id": { "const": "I01" } } },
+        { "properties": { "id": { "const": "I02" } } },
+        { "properties": { "id": { "const": "I03" } } },
+        { "properties": { "id": { "const": "T01" } } },
+        { "properties": { "id": { "const": "T02" } } },
+        { "properties": { "id": { "const": "S01" } } },
+        { "properties": { "id": { "const": "S02" } } },
+        { "properties": { "id": { "const": "S03" } } },
+        { "properties": { "id": { "const": "D01" } } },
+        { "properties": { "id": { "const": "E01" } } }
+      ]
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "evidence"],
+      "properties": {
+        "id": { "type": "string" },
+        "status": { "enum": ["checked", "not_checked"] },
+        "reason": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "description": "Measurements. An empty array can be a valid result. A not_checked result can contain partial measurements.",
+          "type": "array",
+          "items": { "type": "object", "minProperties": 1 }
+        }
+      },
+      "if": { "properties": { "status": { "const": "not_checked" } } },
+      "then": { "required": ["reason"] },
+      "else": { "not": { "required": ["reason"] } }
+    }
+  }
+}
